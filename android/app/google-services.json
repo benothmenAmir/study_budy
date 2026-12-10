@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "546163834359",
+    "project_id": "study-budy1",
+    "storage_bucket": "study-budy1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:546163834359:android:e7d617bf551c7fc12982f2",
+        "android_client_info": {
+          "package_name": "com.example.study_budy_exam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOg-4Ta0uIue0Fz7Uddr1kj2pVATs9c7o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
