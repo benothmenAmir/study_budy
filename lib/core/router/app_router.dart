@@ -7,6 +7,8 @@ import 'package:study_budy_exam/features/auth/presentation/pages/forgot_password
 import 'package:study_budy_exam/features/auth/presentation/pages/login_page.dart';
 import 'package:study_budy_exam/features/auth/presentation/pages/profile_page.dart';
 import 'package:study_budy_exam/features/auth/presentation/pages/register_page.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/pages/study_hub_page.dart';
 import 'package:study_budy_exam/features/subjects/presentation/cubit/note_editor_cubit.dart';
 import 'package:study_budy_exam/features/subjects/presentation/cubit/notes_cubit.dart';
@@ -124,11 +126,25 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: '/subjects/:subjectId/notes/:noteId/study',
-        builder: (context, state) => StudyHubPage(
-          subjectId: state.pathParameters['subjectId']!,
-          noteId: state.pathParameters['noteId']!,
-          initialTab: state.uri.queryParameters['tab'] ?? 'summary',
-        ),
+        builder: (context, state) {
+          final subjectId = state.pathParameters['subjectId']!;
+          final noteId = state.pathParameters['noteId']!;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    sl<StudyHubCubit>()
+                      ..load(subjectId: subjectId, noteId: noteId),
+              ),
+              BlocProvider(create: (_) => sl<SummaryCubit>()),
+            ],
+            child: StudyHubPage(
+              subjectId: subjectId,
+              noteId: noteId,
+              initialTab: state.uri.queryParameters['tab'] ?? 'summary',
+            ),
+          );
+        },
       ),
     ],
   );

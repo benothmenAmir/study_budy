@@ -1,4 +1,6 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:study_budy_exam/app.dart';
@@ -12,6 +14,20 @@ import 'package:study_budy_exam/firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // App Check is enforced for Firebase AI Logic. Debug builds use the debug
+  // provider: its token is printed in the device logs and must be registered
+  // in the Firebase console (see docs/known-limitations.md). Release builds
+  // use Play Integrity / DeviceCheck.
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? const AndroidDebugProvider()
+        : const AndroidPlayIntegrityProvider(),
+    providerApple: kDebugMode
+        ? const AppleDebugProvider()
+        : const AppleDeviceCheckProvider(),
+  );
+
   await initDependencies();
 
   // Wait for Firebase to restore a persisted session so the first route is

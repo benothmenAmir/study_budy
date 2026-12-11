@@ -32,6 +32,14 @@ import 'package:study_budy_exam/features/subjects/presentation/cubit/note_editor
 import 'package:study_budy_exam/features/subjects/presentation/cubit/notes_cubit.dart';
 import 'package:study_budy_exam/features/subjects/presentation/cubit/subjects_cubit.dart';
 
+import 'package:study_budy_exam/features/study_tools/data/datasources/firebase_gemini_client.dart';
+import 'package:study_budy_exam/features/study_tools/data/datasources/gemini_client.dart';
+import 'package:study_budy_exam/features/study_tools/data/repositories/study_ai_repository_impl.dart';
+import 'package:study_budy_exam/features/study_tools/domain/repositories/study_ai_repository.dart';
+import 'package:study_budy_exam/features/study_tools/domain/usecases/summarize_note.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -80,4 +88,13 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => SubjectsCubit(sl(), sl(), sl(), sl(), sl()));
   sl.registerFactory(() => NotesCubit(sl(), sl()));
   sl.registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
+
+  // Study tools (F3)
+  sl.registerLazySingleton<GeminiClient>(() => FirebaseGeminiClient());
+  sl.registerLazySingleton<StudyAiRepository>(
+    () => StudyAiRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => SummarizeNote(sl(), sl()));
+  sl.registerFactory(() => StudyHubCubit(sl()));
+  sl.registerFactory(() => SummaryCubit(sl()));
 }

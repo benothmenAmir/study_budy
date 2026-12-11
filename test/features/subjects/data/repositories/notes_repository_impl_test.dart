@@ -144,6 +144,22 @@ void main() {
     },
   );
 
+  test('updateSummary saves summary and summaryUpdatedAt (F3 AC3)', () async {
+    await notes('s1').doc('n1').set({'title': 'x', 'content': ''});
+
+    await repository.updateSummary(
+      subjectId: 's1',
+      noteId: 'n1',
+      summary: 'A\nB',
+    );
+    await flushWrites();
+
+    final data = (await notes('s1').doc('n1').get()).data()!;
+    expect(data['summary'], 'A\nB');
+    expect(data['summaryUpdatedAt'], isA<Timestamp>());
+    expect(data['title'], 'x');
+  });
+
   test('deleteNote removes the note', () async {
     await notes('s1').doc('n1').set({'title': 'x', 'content': ''});
 
