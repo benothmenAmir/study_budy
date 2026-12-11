@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study_budy_exam/core/error/failure.dart';
+import 'package:study_budy_exam/features/study_tools/data/repositories/ai_response_parser.dart';
+import 'package:study_budy_exam/features/study_tools/domain/usecases/generate_quiz.dart';
 import 'package:study_budy_exam/features/study_tools/domain/usecases/summarize_note.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/pages/study_hub_page.dart';
@@ -43,6 +46,7 @@ void main() {
                     ..load(subjectId: note.subjectId, noteId: note.id),
             ),
             BlocProvider(create: (_) => SummaryCubit(SummarizeNote(ai, notes))),
+            BlocProvider(create: (_) => QuizCubit(GenerateQuiz(ai))),
           ],
           child: StudyHubPage(subjectId: note.subjectId, noteId: note.id),
         ),
@@ -128,6 +132,59 @@ void main() {
     await pumpHub(tester, longNote);
 
     await tester.tap(find.text('Generate summary'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("AI couldn't generate this. Try again."), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('AC6–AC8: answer 5 questions with feedback, then score', (
+    tester,
+  ) async {
+    when(() => ai.generateQuiz(longNote))
+        .thenAnswer((_) async => AiResponseParser.quiz(quizJson()));
+    await pumpHub(tester, longNote);
+    await tester.tap(find.text('Quiz').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Generate quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 5'), findsOneWidget);
+
+    // Q1 right, Q2 wrong, then right.
+    for (final option in [1, 0, 1, 1, 1]) {
+      await tester.tap(find.byKey(Key('quizOption$option')));
+      await tester.pumpAndSettle();
+      expect(find.text(option == 1 ? 'Correct!' : 'Wrong'), findsOneWidget);
+      expect(find.textContaining('Because'), findsOneWidget);
+      final next = find.text('Next').evaluate().isEmpty
+          ? find.text('See score')
+          : find.text('Next');
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('Retry same quiz'), findsOneWidget);
+    expect(find.text('New quiz'), findsOneWidget);
+
+    await tester.tap(find.text('Retry same quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 5'), findsOneWidget);
+    verify(() => ai.generateQuiz(longNote)).called(1);
+  });
+
+  testWidgets('AC11: invalid quiz JSON shows the error and Retry', (
+    tester,
+  ) async {
+    when(() => ai.generateQuiz(longNote))
+        .thenAnswer((_) async => AiResponseParser.quiz('{"questions": ['));
+    await pumpHub(tester, longNote);
+    await tester.tap(find.text('Quiz').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Generate quiz'));
     await tester.pumpAndSettle();
 
     expect(find.text("AI couldn't generate this. Try again."), findsOneWidget);

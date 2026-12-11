@@ -8,6 +8,7 @@ import 'package:study_budy_exam/features/auth/presentation/pages/login_page.dart
 import 'package:study_budy_exam/features/auth/presentation/pages/profile_page.dart';
 import 'package:study_budy_exam/features/auth/presentation/pages/register_page.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/pages/study_hub_page.dart';
 import 'package:study_budy_exam/features/subjects/presentation/cubit/note_editor_cubit.dart';
@@ -137,6 +138,7 @@ GoRouter createAppRouter({
                       ..load(subjectId: subjectId, noteId: noteId),
               ),
               BlocProvider(create: (_) => sl<SummaryCubit>()),
+              BlocProvider(create: (_) => sl<QuizCubit>()),
             ],
             child: StudyHubPage(
               subjectId: subjectId,
