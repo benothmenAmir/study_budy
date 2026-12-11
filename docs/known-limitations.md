@@ -25,6 +25,10 @@ State after F3 (2026-12-11). Each item is known and accepted for v1.
 - **No streaming**: the user waits for the full answer behind a spinner.
 - **F3 UI follows Material defaults**, not the Stitch screens (deadline).
 
+- **App Check not active on web; Gemini calls from web may be rejected while AI
+  Logic App Check is enforced.** No reCAPTCHA provider is configured, so
+  `main.dart` skips App Check activation when running on web.
+
 ### Registering an App Check debug token (Android)
 
 1. Run the app in debug on the device/emulator and open a note's Study screen.

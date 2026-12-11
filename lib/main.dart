@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -19,14 +21,22 @@ Future<void> main() async {
   // provider: its token is printed in the device logs and must be registered
   // in the Firebase console (see docs/known-limitations.md). Release builds
   // use Play Integrity / DeviceCheck.
-  await FirebaseAppCheck.instance.activate(
-    providerAndroid: kDebugMode
-        ? const AndroidDebugProvider()
-        : const AndroidPlayIntegrityProvider(),
-    providerApple: kDebugMode
-        ? const AppleDebugProvider()
-        : const AppleDeviceCheckProvider(),
-  );
+  // No web provider is configured, so App Check is skipped on web. A failed
+  // activation is logged and never blocks startup.
+  if (!kIsWeb) {
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode
+            ? const AppleDebugProvider()
+            : const AppleDeviceCheckProvider(),
+      );
+    } catch (error) {
+      developer.log('App Check activation failed: $error', name: 'app_check');
+    }
+  }
 
   await initDependencies();
 
