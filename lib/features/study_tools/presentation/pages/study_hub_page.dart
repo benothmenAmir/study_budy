@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/widgets/ai_widgets.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/widgets/flashcards_tab.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/widgets/quiz_tab.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/widgets/summary_tab.dart';
 import 'package:study_budy_exam/features/subjects/domain/entities/note.dart';
@@ -82,7 +83,7 @@ class _Tabs extends StatelessWidget {
           children: [
             SummaryTab(note: note),
             QuizTab(note: note),
-            const Center(child: Text('Flashcards')),
+            FlashcardsTab(note: note),
           ],
         ),
       ),

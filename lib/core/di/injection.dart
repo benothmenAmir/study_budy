@@ -36,9 +36,11 @@ import 'package:study_budy_exam/features/study_tools/data/datasources/firebase_g
 import 'package:study_budy_exam/features/study_tools/data/datasources/gemini_client.dart';
 import 'package:study_budy_exam/features/study_tools/data/repositories/study_ai_repository_impl.dart';
 import 'package:study_budy_exam/features/study_tools/domain/repositories/study_ai_repository.dart';
+import 'package:study_budy_exam/features/study_tools/domain/usecases/generate_flashcards.dart';
 import 'package:study_budy_exam/features/study_tools/domain/usecases/generate_quiz.dart';
 import 'package:study_budy_exam/features/study_tools/domain/usecases/summarize_note.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/flashcards_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/summary_cubit.dart';
 
@@ -101,4 +103,6 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => GenerateQuiz(sl()));
   sl.registerFactory(() => SummaryCubit(sl()));
   sl.registerFactory(() => QuizCubit(sl()));
+  sl.registerLazySingleton(() => GenerateFlashcards(sl()));
+  sl.registerFactory(() => FlashcardsCubit(sl()));
 }

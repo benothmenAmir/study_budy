@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study_budy_exam/core/error/failure.dart';
 import 'package:study_budy_exam/features/study_tools/data/repositories/ai_response_parser.dart';
+import 'package:study_budy_exam/features/study_tools/domain/usecases/generate_flashcards.dart';
 import 'package:study_budy_exam/features/study_tools/domain/usecases/generate_quiz.dart';
+import 'package:study_budy_exam/features/study_tools/presentation/cubit/flashcards_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/domain/usecases/summarize_note.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:study_budy_exam/features/study_tools/presentation/cubit/study_hub_cubit.dart';
@@ -47,6 +49,9 @@ void main() {
             ),
             BlocProvider(create: (_) => SummaryCubit(SummarizeNote(ai, notes))),
             BlocProvider(create: (_) => QuizCubit(GenerateQuiz(ai))),
+            BlocProvider(
+              create: (_) => FlashcardsCubit(GenerateFlashcards(ai)),
+            ),
           ],
           child: StudyHubPage(subjectId: note.subjectId, noteId: note.id),
         ),
@@ -189,5 +194,36 @@ void main() {
 
     expect(find.text("AI couldn't generate this. Try again."), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('AC9/AC10: tap flips, swipe and Next move, counter', (
+    tester,
+  ) async {
+    when(() => ai.generateFlashcards(longNote))
+        .thenAnswer((_) async => AiResponseParser.flashcards(flashcardsJson()));
+    await pumpHub(tester, longNote);
+    await tester.tap(find.text('Flashcards').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Generate flashcards'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 8'), findsOneWidget);
+    expect(find.text('Term 0'), findsOneWidget);
+
+    await tester.tap(find.text('Term 0'));
+    await tester.pumpAndSettle();
+    expect(find.text('An answer.'), findsOneWidget);
+
+    await tester.drag(
+      find.byKey(const Key('flashcard0')),
+      const Offset(-600, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 8'), findsOneWidget);
+    expect(find.text('Term 1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 8'), findsOneWidget);
   });
 }
