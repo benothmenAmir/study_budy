@@ -25,9 +25,11 @@ State after F3 (2026-12-11). Each item is known and accepted for v1.
 - **No streaming**: the user waits for the full answer behind a spinner.
 - **F3 UI follows Material defaults**, not the Stitch screens (deadline).
 
-- **App Check not active on web; Gemini calls from web may be rejected while AI
-  Logic App Check is enforced.** No reCAPTCHA provider is configured, so
-  `main.dart` skips App Check activation when running on web.
+- **App Check not active on web by default; Gemini calls from web may be
+  rejected while AI Logic App Check is enforced.** No reCAPTCHA key is
+  available, so web only uses App Check in **debug** builds started with a
+  debug token (see "Run on web with AI" below). Release web builds and runs
+  without a token skip App Check.
 
 ### Registering an App Check debug token (Android)
 
@@ -54,3 +56,22 @@ State after F3 (2026-12-11). Each item is known and accepted for v1.
   for old documents; new subjects always store an int.
 - **"Generated …" date of a new summary** uses the device clock until the server
   timestamp is read back.
+
+## Run on web with AI
+
+App Check is enforced for Firebase AI Logic and web has no reCAPTCHA key, so
+Gemini works on web only in **debug** builds started with an App Check debug
+token:
+
+1. Firebase console → **study-budy1** → *App Check* → *Apps* → the **web app**
+   → ⋮ → **Manage debug tokens** → **Add debug token**. Copy the token.
+2. Run:
+
+   ```bash
+   flutter run -d chrome --dart-define=APP_CHECK_DEBUG_TOKEN=<token>
+   ```
+
+Never commit the token or put it in code or scripts. It is a secret: anyone who
+has it can call Gemini as this app. Delete it in the console when it's no longer
+needed. Without `--dart-define`, the app still starts but skips App Check on
+web, and AI calls may be rejected.
