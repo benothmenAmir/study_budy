@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local test / analyze output dumps (never commit; report results in chat)
+/analysis*.txt
+/analyze_output*.txt
+/final_test_results*.txt
+/flutter_test_*.txt
+/test_output*.txt
